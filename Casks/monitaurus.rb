@@ -9,6 +9,12 @@ cask "monitaurus" do
 
   binary "monitaurus"
 
-  # The tarball holds a universal (arm64 + x86_64) static binary, so no
-  # arch stanza and no Command Line Tools are needed.
+  # The binary is a universal static build, but it is not yet signed or
+  # notarized, so Gatekeeper would block the first run. The checksum above
+  # is the integrity guarantee; drop the quarantine flag after staging.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{staged_path}/monitaurus"],
+                   must_succeed: false
+  end
 end
